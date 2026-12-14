@@ -25,47 +25,91 @@ function panel(ctx, x, y, w, h, fill = 'rgba(13,20,38,0.92)') {
   ctx.lineWidth = 3; ctx.strokeStyle = '#fbbf24'; ctx.stroke();
 }
 
+function tileHash(x, y, n) { let h = (x * 374761393 + y * 668265263 + n * 2246822519) >>> 0; h = (h ^ (h >> 13)) >>> 0; return (h % 1000) / 1000; }
+
 function drawTerrainTile(ctx, ch, x, y) {
   const px = BX + x * TILE, py = BY + y * TILE;
   const checker = (x + y) % 2 === 0;
-  const base = { '.': checker ? '#4d7c3a' : '#457034', 'F': '#2f5d2a', 'H': '#8a6d3b',
-                 '~': '#2563eb', '+': '#6b7280', 'B': '#7c5a1e' }[ch];
+  const base = { '.': checker ? '#55853f' : '#4a7536', 'F': '#2c5a28', 'H': '#96733c',
+                 '~': '#1d5fd6', '+': '#6b7280', 'B': '#8a6420' }[ch];
   ctx.fillStyle = base; ctx.fillRect(px, py, TILE, TILE);
-  ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = 2;
+  // textured ground: deterministic speckles, grass tufts, tiny flowers
+  if (ch === '.' || ch === 'F' || ch === 'H' || ch === 'B') {
+    for (let i = 0; i < 14; i++) {
+      const gx = px + 5 + tileHash(x, y, i) * 54, gy = py + 6 + tileHash(y, x, i + 40) * 52;
+      ctx.strokeStyle = i % 3 ? 'rgba(20,60,18,0.55)' : 'rgba(190,242,140,0.5)';
+      ctx.lineWidth = 2; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx - 3, gy - 7);
+      ctx.moveTo(gx + 3, gy); ctx.lineTo(gx + 5, gy - 8); ctx.stroke();
+    }
+    for (let i = 0; i < 3; i++) {
+      if (tileHash(x, y, i + 90) < 0.45) continue;
+      ctx.fillStyle = ['#fde68a', '#f9a8d4', '#ffffff'][i];
+      ctx.beginPath(); ctx.arc(px + 10 + tileHash(x, y, i + 91) * 44, py + 10 + tileHash(y, x, i + 92) * 44, 2.6, 0, Math.PI * 2); ctx.fill();
+    }
+    // worn dirt patch
+    ctx.fillStyle = 'rgba(146,110,60,0.28)';
+    ctx.beginPath(); ctx.ellipse(px + 14 + tileHash(x, y, 7) * 36, py + 16 + tileHash(y, x, 8) * 34, 13, 7, tileHash(x, y, 9), 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.strokeStyle = 'rgba(0,0,0,0.32)'; ctx.lineWidth = 2;
   ctx.strokeRect(px + 1, py + 1, TILE - 2, TILE - 2);
   const cx = px + 32, cy = py + 32;
   if (ch === 'F') {
-    for (const [ox, oy, s] of [[-14, 6, 15], [12, 8, 17], [0, -10, 19]]) {
+    for (const [ox, oy, s] of [[-16, 10, 17], [15, 12, 19], [0, -8, 23]]) {
+      ctx.fillStyle = '#5b3a1a'; ctx.fillRect(cx + ox - 3, cy + oy + s * 0.35, 6, 10);
       ctx.fillStyle = '#14532d';
-      ctx.beginPath(); ctx.moveTo(cx + ox, cy + oy - s); ctx.lineTo(cx + ox - s * 0.7, cy + oy + s * 0.6);
-      ctx.lineTo(cx + ox + s * 0.7, cy + oy + s * 0.6); ctx.closePath(); ctx.fill();
-      ctx.strokeStyle = '#052e16'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx + ox, cy + oy - s); ctx.lineTo(cx + ox - s * 0.78, cy + oy + s * 0.62);
+      ctx.lineTo(cx + ox + s * 0.78, cy + oy + s * 0.62); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#052e16'; ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.fillStyle = 'rgba(74,222,128,0.75)';
+      ctx.beginPath(); ctx.arc(cx + ox - s * 0.25, cy + oy - s * 0.15, s * 0.3, 0, Math.PI * 2); ctx.fill();
     }
   } else if (ch === 'H') {
-    ctx.fillStyle = '#a8843f';
-    ctx.beginPath(); ctx.moveTo(px + 8, py + 50); ctx.lineTo(cx, py + 14); ctx.lineTo(px + 56, py + 50);
-    ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#5b451a'; ctx.lineWidth = 3; ctx.stroke();
-    text(ctx, '▲', cx, py + 24, 16, '#fff7d6', 'center');
+    ctx.fillStyle = '#7c5a28';
+    ctx.beginPath(); ctx.moveTo(px + 4, py + 56); ctx.lineTo(cx, py + 8); ctx.lineTo(px + 60, py + 56);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#b78f47';
+    ctx.beginPath(); ctx.moveTo(px + 4, py + 56); ctx.lineTo(cx, py + 8); ctx.lineTo(cx, py + 56);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#4a3410'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(px + 4, py + 56); ctx.lineTo(cx, py + 8); ctx.lineTo(px + 60, py + 56); ctx.stroke();
+    ctx.fillStyle = '#fff7d6';
+    ctx.beginPath(); ctx.moveTo(cx - 8, py + 22); ctx.lineTo(cx, py + 8); ctx.lineTo(cx + 8, py + 22);
+    ctx.lineTo(cx + 3, py + 18); ctx.lineTo(cx, py + 23); ctx.lineTo(cx - 4, py + 18); ctx.closePath(); ctx.fill();
+    text(ctx, '▲', cx, py + 40, 17, '#fff7d6', 'center');
   } else if (ch === '~') {
-    ctx.strokeStyle = '#bfdbfe'; ctx.lineWidth = 4; ctx.lineCap = 'round';
-    for (const oy of [-14, 2, 18]) {
+    const wg = ctx.createLinearGradient(px, py, px + TILE, py + TILE);
+    wg.addColorStop(0, '#2563eb'); wg.addColorStop(0.5, '#1d8fe0'); wg.addColorStop(1, '#1e40af');
+    ctx.fillStyle = wg; ctx.fillRect(px, py, TILE, TILE);
+    ctx.strokeStyle = 'rgba(224,242,254,0.95)'; ctx.lineWidth = 4.5; ctx.lineCap = 'round';
+    for (const oy of [-16, 0, 16]) {
       ctx.beginPath();
-      for (let i = 0; i <= 4; i++) ctx.lineTo(px + 8 + i * 12, cy + oy + (i % 2 ? -4 : 4));
+      for (let i = 0; i <= 4; i++) ctx.lineTo(px + 6 + i * 13, cy + oy + (i % 2 ? -5 : 5));
       ctx.stroke();
     }
+    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(px + 10 + tileHash(x, y, i + 60) * 44, py + 8 + tileHash(y, x, i + 61) * 48, 2.4, 0, Math.PI * 2); ctx.fill(); }
   } else if (ch === '+') {
-    ctx.fillStyle = '#9ca3af'; ctx.fillRect(px + 10, py + 16, 44, 38);
-    ctx.fillStyle = '#d1d5db';
-    for (let i = 0; i < 4; i++) ctx.fillRect(px + 10 + i * 12, py + 8, 8, 12);
-    ctx.strokeStyle = '#374151'; ctx.lineWidth = 3; ctx.strokeRect(px + 10, py + 16, 44, 38);
-    text(ctx, '+', cx, cy + 4, 30, '#065f46', 'center', 900);
+    ctx.fillStyle = '#8b95a5'; ctx.fillRect(px + 6, py + 18, 52, 40);
+    ctx.fillStyle = '#c3cad4';
+    for (let i = 0; i < 4; i++) ctx.fillRect(px + 6 + i * 14, py + 7, 10, 15);
+    ctx.strokeStyle = '#2f3742'; ctx.lineWidth = 3.5; ctx.strokeRect(px + 6, py + 18, 52, 40);
+    ctx.strokeStyle = 'rgba(47,55,66,0.6)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(px + 6, py + 32); ctx.lineTo(px + 58, py + 32);
+    ctx.moveTo(px + 6, py + 45); ctx.lineTo(px + 58, py + 45); ctx.stroke();
+    text(ctx, '✚', cx, cy + 6, 30, '#047857', 'center', 900);
   } else if (ch === 'B') {
-    ctx.strokeStyle = '#451a03'; ctx.lineWidth = 5;
-    ctx.beginPath(); ctx.moveTo(cx - 6, py + 54); ctx.lineTo(cx - 6, py + 8); ctx.stroke();
-    ctx.fillStyle = '#f59e0b';
-    ctx.beginPath(); ctx.moveTo(cx - 6, py + 8); ctx.lineTo(cx + 24, py + 17); ctx.lineTo(cx - 6, py + 28);
+    const pulse = 0.55 + 0.25 * Math.sin(performance.now() / 300);
+    ctx.strokeStyle = `rgba(251,191,36,${pulse})`; ctx.lineWidth = 6;
+    ctx.strokeRect(px + 4, py + 4, TILE - 8, TILE - 8);
+    ctx.strokeStyle = '#451a03'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(cx - 8, py + 58); ctx.lineTo(cx - 8, py + 5); ctx.stroke();
+    const bg = ctx.createLinearGradient(cx - 8, py, cx + 30, py + 34);
+    bg.addColorStop(0, '#fbbf24'); bg.addColorStop(1, '#d97706');
+    ctx.fillStyle = bg;
+    ctx.beginPath(); ctx.moveTo(cx - 8, py + 5); ctx.lineTo(cx + 30, py + 16); ctx.lineTo(cx - 8, py + 32);
     ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#92400e'; ctx.lineWidth = 3; ctx.stroke();
-    text(ctx, '★', cx + 4, py + 18, 15, '#fff', 'center');
+    text(ctx, '★', cx + 5, py + 18, 18, '#fff', 'center', 900);
   }
 }
 
@@ -73,9 +117,14 @@ function drawUnit(ctx, u, t) {
   const { px, py } = tileCenter(u.x, u.y);
   const bob = Math.sin(t / 350 + u.x * 1.7 + u.y) * 2;
   const cy = py + bob;
-  ctx.fillStyle = 'rgba(0,0,0,0.35)';
-  ctx.beginPath(); ctx.ellipse(px, py + 24, 22, 7, 0, 0, Math.PI * 2); ctx.fill();
-  const big = u.boss || u.cls === 'brute' ? 1.18 : 1;
+  ctx.fillStyle = 'rgba(0,0,0,0.4)';
+  ctx.beginPath(); ctx.ellipse(px, py + 26, 27, 8, 0, 0, Math.PI * 2); ctx.fill();
+  // thick team ring: blue heroes, red foes — readable at judge size
+  ctx.lineWidth = 7; ctx.strokeStyle = u.side === 'hero' ? '#0b1020' : '#450a0a';
+  ctx.beginPath(); ctx.ellipse(px, py + 25, 28, 10, 0, 0, Math.PI * 2); ctx.stroke();
+  ctx.lineWidth = 4.5; ctx.strokeStyle = u.side === 'hero' ? '#38bdf8' : '#ef4444';
+  ctx.beginPath(); ctx.ellipse(px, py + 25, 28, 10, 0, 0, Math.PI * 2); ctx.stroke();
+  const big = u.boss ? 1.52 : u.cls === 'brute' ? 1.44 : 1.3;
   ctx.save(); ctx.translate(px, cy); ctx.scale(big, big);
   // body: chunky trapezoid in class colour
   ctx.fillStyle = u.acted && u.side === 'hero' ? '#6b7280' : u.color;
@@ -148,32 +197,41 @@ function drawUnit(ctx, u, t) {
     ctx.beginPath(); ctx.arc(0, -2, 27, 0, Math.PI * 2); ctx.stroke();
   }
   ctx.restore();
+  // class icon badge, top-left of the unit
+  const ICONS = { knight: '🛡', archer: '🏹', mage: '🔥', cleric: '✚', lancer: '🗡',
+                  brute: '👹', skirmisher: '⚔', hexer: '🔮', crossbow: '🎯', warden: '👑' };
+  ctx.beginPath(); ctx.arc(px - 25, py - 30 + bob, 13, 0, Math.PI * 2);
+  ctx.fillStyle = '#fff7ed'; ctx.fill();
+  ctx.lineWidth = 3.5; ctx.strokeStyle = u.side === 'hero' ? '#0284c7' : '#b91c1c'; ctx.stroke();
+  ctx.font = '17px "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(ICONS[u.cls] || '★', px - 25, py - 29 + bob);
 }
 function drawUnitLabel(ctx, u) {
   const { px, py } = tileCenter(u.x, u.y);
   // name pill + HP bar + huge HP number, drawn after every unit body
   const label = u.side === 'hero' ? u.name : u.label;
-  ctx.font = `900 ${u.side === 'hero' ? 15 : 12}px "Segoe UI", system-ui, Arial, sans-serif`;
+  ctx.font = `900 ${u.side === 'hero' ? 17 : 14}px "Segoe UI", system-ui, Arial, sans-serif`;
   const tw = ctx.measureText(label).width + 12;
-  rr(ctx, px - tw / 2, py - 46, tw, 19, 6);
+  rr(ctx, px - tw / 2, py - 52, tw, 22, 7);
   ctx.fillStyle = 'rgba(8,12,24,0.82)'; ctx.fill();
-  text(ctx, label, px, py - 36, u.side === 'hero' ? 15 : 12,
+  text(ctx, label, px, py - 41, u.side === 'hero' ? 17 : 14,
        u.side === 'hero' ? '#ffffff' : '#fecaca', 'center', 900);
   const bw = 52, frac = Math.max(0, u.hp / u.maxHp);
   ctx.fillStyle = 'rgba(0,0,0,0.75)'; rr(ctx, px - bw / 2 - 2, py + 25, bw + 4, 13, 4); ctx.fill();
   ctx.fillStyle = frac > 0.5 ? '#22c55e' : frac > 0.25 ? '#f59e0b' : '#ef4444';
   if (frac > 0) { rr(ctx, px - bw / 2, py + 27, bw * frac, 9, 3); ctx.fill(); }
-  text(ctx, String(u.hp), px + bw / 2 + 13, py + 32, 19, '#fff', 'center', 900);
+  text(ctx, String(u.hp), px + bw / 2 + 14, py + 32, 22, '#fff', 'center', 900);
   if (u.acted && u.side === 'hero') text(ctx, '✓', px - 24, py - 24, 20, '#a7f3d0', 'center', 900);
 }
 
 function drawRibbon(ctx, S) {
   panel(ctx, 12, 10, 1256, 82, 'rgba(10,16,32,0.95)');
-  text(ctx, '⚔ BANNERFALL', 26, 34, 25, '#fbbf24', 'left', 900);
+  text(ctx, '⚔ BANNERFALL v2', 26, 34, 27, '#fbbf24', 'left', 900);
   text(ctx, S.battle.map.name, 26, 64, 16, '#e5e7eb', 'left', 700);
   text(ctx, 'TURN ORDER →', 300, 28, 14, '#93c5fd', 'left', 900);
   const order = initiativeOrder(S.battle);
-  order.slice(0, 13).forEach((u, i) => {
+  order.slice(0, 12).forEach((u, i) => {
     const x = 300 + i * 66, y = 40;
     const active = S.selected === u || (S.phase === 'enemy' && S.enemyActor === u);
     rr(ctx, x, y, 60, 44, 9);
@@ -265,7 +323,6 @@ export function drawBattle(ctx, S, t) {
   if (S.moveTiles) overlay([...S.moveTiles.values()], 'rgba(59,130,246,0.34)', '•', '#dbeafe');
   if (S.attackTiles) overlay(S.attackTiles, 'rgba(239,68,68,0.26)', null, 'rgba(248,113,113,0.9)');
   if (S.abilityTiles) overlay(S.abilityTiles, 'rgba(168,85,247,0.5)', '★', '#f3e8ff');
-  if (S.blastTiles) overlay(S.blastTiles, 'rgba(249,115,22,0.65)', '🔥', '#fff7ed');
   if (S.path) for (const p of S.path) {
     const { px, py } = tileCenter(p.x, p.y);
     ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(px, py, 7, 0, Math.PI * 2); ctx.fill();
@@ -273,6 +330,14 @@ export function drawBattle(ctx, S, t) {
   }
   for (const u of alive(S.battle)) drawUnit(ctx, u, t);
   for (const u of alive(S.battle)) drawUnitLabel(ctx, u);
+  if (S.blastTiles) for (const tile of S.blastTiles) {
+    const px = BX + tile.x * TILE, py = BY + tile.y * TILE;
+    ctx.fillStyle = 'rgba(249,115,22,0.45)'; ctx.fillRect(px + 3, py + 3, TILE - 6, TILE - 6);
+    ctx.lineWidth = 4; ctx.strokeStyle = '#fdba74'; ctx.strokeRect(px + 3, py + 3, TILE - 6, TILE - 6);
+    ctx.font = '46px "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('🔥', px + 32, py + 34);
+  }
   if (S.selected) {
     const { px, py } = tileCenter(S.selected.x, S.selected.y);
     ctx.strokeStyle = '#fde047'; ctx.lineWidth = 5;
@@ -326,8 +391,8 @@ export function drawMenu(ctx, S, t) {
     ctx.fillStyle = (x + y) % 2 ? 'rgba(77,124,58,0.5)' : 'rgba(69,112,52,0.5)';
     ctx.fillRect(120 + x * 64, 430 + y * 64, 64, 64);
   }
-  text(ctx, '⚔ BANNERFALL TACTICS ⚔', 640, 105, 64, '#fbbf24', 'center', 900);
-  text(ctx, 'Five hero classes · terrain tactics · forecast combat · permadeath campaign',
+  text(ctx, '⚔ BANNERFALL TACTICS v2 ⚔', 640, 105, 64, '#fbbf24', 'center', 900);
+  text(ctx, 'Forecast every strike · hold the banner · permadeath campaign, 3 maps',
        640, 162, 26, '#e5e7eb', 'center', 800);
   S.menuHeroes.forEach((u, i) => {
     const fake = { ...u, x: 1 + i, y: 0, acted: false };

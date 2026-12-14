@@ -4,10 +4,11 @@
 [![rank](https://make.fun/badge/best-turn-based-tactics-game-20261213-1600/sevengacha451/tactics-game/rank.svg)](https://make.fun/bounty/best-turn-based-tactics-game-20261213-1600/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-turn-based-tactics-game-20261213-1600)
 [![reward](https://make.fun/badge/best-turn-based-tactics-game-20261213-1600/sevengacha451/tactics-game/reward.svg)](https://make.fun/bounty/best-turn-based-tactics-game-20261213-1600?utm_source=github&utm_medium=readme&utm_campaign=best-turn-based-tactics-game-20261213-1600)
 
-**Bannerfall Tactics — five hero classes, terrain tactics, forecast combat,
-cooldown abilities and a three-map permadeath campaign.**
+**Bannerfall Tactics v2 — Forecast Every Strike, Hold the Banner,
+Permadeath Campaign Across Three Maps**
 
-A complete turn-based tactics game on a chunky 10×8 grid: Bram the Knight,
+v2: bigger class-icon units with team rings, textured terrain, and
+screenshot-first staging. A complete turn-based tactics game on a chunky 10×8 grid: Bram the Knight,
 Wren the Archer, Sol the Mage, Mira the Cleric and Kael the Lancer fight
 raiders, hexers and the Banner Warden across Ember Ford, the banner hill and
 the Ashen Keep.

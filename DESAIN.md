@@ -1,7 +1,14 @@
 # Bannerfall Tactics — design doc
 
-Title pitch: **Bannerfall Tactics — five hero classes, terrain tactics, forecast
-combat, cooldown abilities and a three-map permadeath campaign.**
+Title pitch v2: **Bannerfall Tactics v2 — Forecast Every Strike, Hold the
+Banner, Permadeath Campaign Across Three Maps**
+
+v2 iteration (after round-3 rank 3,628/11,154): units enlarged with class-icon
+badges and thick team rings (blue heroes, red foes), textured terrain
+(grass tufts, dirt patches, shaded hills, foamy river, glowing banner),
+bigger name/HP labels, and four distinct screenshot scenes — ford forecast,
+war-camp shop with a fallen hero, Ember Nova in the Ashen Keep, and the
+banner seize against the Warden.
 
 ## Competitor bar
 Top entries in these game bounties show deep systems in screenshots that stay

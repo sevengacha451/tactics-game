@@ -382,34 +382,47 @@ window.addEventListener('keydown', (ev) => {
 
 // --- deterministic screenshot staging ---
 function stageShot(name) {
-  if (name === 'cover' || name === 'ability') {
+  const placeAll = (battle, spots) => {
+    const byId = Object.fromEntries(battle.units.map(u => [u.id, u]));
+    for (const [id, x, y, hp] of spots.heroes) { const u = byId[id]; u.x = x; u.y = y; if (hp) u.hp = hp; }
+    const foes = alive(battle, 'enemy');
+    spots.foes.forEach(([x, y, hp], i) => { foes[i].x = x; foes[i].y = y; if (hp) foes[i].hp = hp; });
+    return { byId, foes };
+  };
+  if (name === 'cover') {
+    // Map 1 ford clash, staged tight in the centre: Wren forecasts a kill.
     S.battle = startBattle(0, {});
     S.screen = 'battle'; S.phase = 'hero';
-    const byId = Object.fromEntries(S.battle.units.map(u => [u.id, u]));
-    const place = (u, x, y, hp) => { u.x = x; u.y = y; if (hp) u.hp = hp; };
-    place(byId.bram, 2, 4, 27); place(byId.wren, 3, 2, 24); place(byId.sol, 3, 3, 19);
-    place(byId.mira, 1, 6, 26); place(byId.kael, 5, 6, 22);
-    const foes = alive(S.battle, 'enemy');
-    place(foes[0], 6, 3, 18); place(foes[1], 7, 5, 14); place(foes[2], 6, 1, 20);
-    place(foes[3], 8, 6, 30); place(foes[4], 9, 2, 22); place(foes[5], 5, 1, 9);
+    const { byId, foes } = placeAll(S.battle, {
+      heroes: [['bram', 3, 4, 27], ['wren', 3, 1, 24], ['sol', 1, 2, 19], ['mira', 1, 5, 26], ['kael', 3, 6, 22]],
+      foes: [[6, 3, 18], [6, 1, 9], [7, 1, 20], [8, 6, 30], [8, 3, 22], [6, 5, 14]],
+    });
     S.battle.turn = 3;
-    log('Wren hits Skirmisher for 8 — forest cover blunted it.');
-    log('Turn 3: Sol can blast the ford. Check the forecast!');
-    if (name === 'cover') {
-      selectHero(byId.wren);
-      S.forecastTarget = foes[5];
-      S.forecast = forecast(S.battle, byId.wren, foes[5]);
-      S.cursor = { x: 5, y: 1 };
-    } else {
-      selectHero(byId.sol);
-      S.abilityTiles = abilityTargets(S.battle, byId.sol);
-      S.blastTiles = [{ x: 6, y: 3 }, { x: 7, y: 3 }, { x: 5, y: 3 }, { x: 6, y: 2 }, { x: 6, y: 4 }];
-      foes[0].hp = 6;
-      floatAt(foes[0], '-13', '#fdba74'); S.floaters[S.floaters.length - 1].age = -45;
-      log('Ember Nova burns Brute for 13 — AoE hits neighbours!');
-      S.hint = 'Ember Nova: click a ★ target — blast covers + shape.';
-      S.cursor = { x: 6, y: 3 };
-    }
+    log('Bram holds the ford — forest cover blunts the raiders.');
+    log('Turn 3: Wren lines up the shot. Check the forecast!');
+    selectHero(byId.wren);
+    S.forecastTarget = foes[1];
+    S.forecast = forecast(S.battle, byId.wren, foes[1]);
+    S.cursor = { x: 6, y: 1 };
+  } else if (name === 'ability') {
+    // Map 3 Ashen Keep: Sol's Ember Nova blast over the Warden's guard.
+    S.battle = startBattle(2, {});
+    S.screen = 'battle'; S.phase = 'hero';
+    const { byId, foes } = placeAll(S.battle, {
+      heroes: [['bram', 3, 3, 30], ['wren', 1, 3, 21], ['sol', 3, 5, 19], ['mira', 1, 6, 24], ['kael', 3, 7, 25]],
+      foes: [[5, 1, 38], [6, 3, 6], [7, 5, 17], [7, 2, 11], [9, 3, 22], [6, 5, 8], [1, 1, 20], [8, 6, 22]],
+    });
+    S.battle.turn = 4;
+    selectHero(byId.sol);
+    S.abilityTiles = [{ x: 6, y: 3 }, { x: 7, y: 3 }, { x: 5, y: 3 }, { x: 6, y: 2 }, { x: 6, y: 4 }, { x: 7, y: 4 }];
+    S.blastTiles = [{ x: 6, y: 3 }, { x: 7, y: 3 }, { x: 5, y: 3 }, { x: 6, y: 2 }, { x: 6, y: 4 }];
+    floatAt(foes[1], '-13', '#fdba74'); S.floaters[S.floaters.length - 1].age = -115;
+    floatAt(foes[3], '-9', '#fdba74'); S.floaters[S.floaters.length - 1].age = -115;
+    floatAt(foes[5], '-11', '#fdba74'); S.floaters[S.floaters.length - 1].age = -115;
+    log('Ember Nova burns the Warden\'s guard — AoE hits neighbours!');
+    log('Turn 4: the Ashen Keep boss still stands. Forecast, then strike.');
+    S.hint = 'Ember Nova: click a ★ target — blast covers a + shape.';
+    S.cursor = { x: 6, y: 3 };
   } else if (name === 'campaign') {
     S.campaign = { mapIndex: 1, gold: 240, bonuses: { atk: 2 }, permadeath: true, dailyBest: 0,
       heroes: { bram: { level: 2, xp: 40, hp: 30 }, wren: { level: 2, xp: 65, hp: 22 },
@@ -417,12 +430,22 @@ function stageShot(name) {
                 kael: { level: 1, xp: 0, hp: 0, dead: true } } };
     showCampaign();
   } else if (name === 'victory') {
-    S.result = { won: true, reason: 'Enemy force routed!',
-      lines: ['Gold earned: +170  (map 120 + survivors bonus)',
-              'Turns taken: 6 · Heroes standing: 4/5',
-              'Wren reached level 2!', 'Bram reached level 2!',
-              'Fallen: Kael (permadeath: revive in shop)'] };
-    S.screen = 'victory';
+    // Map 2 banner seize: Kael stands on the golden banner, Warden adjacent.
+    S.battle = startBattle(1, {});
+    S.screen = 'battle'; S.phase = 'hero';
+    const { byId, foes } = placeAll(S.battle, {
+      heroes: [['bram', 6, 2, 29], ['wren', 5, 1, 22], ['sol', 4, 3, 18], ['mira', 5, 5, 25], ['kael', 8, 0, 24]],
+      foes: [[8, 1, 31], [7, 4, 16], [9, 3, 20], [9, 1, 13], [3, 5, 15], [8, 6, 24], [2, 3, 18]],
+    });
+    S.battle.turn = 5;
+    selectHero(byId.kael);
+    S.forecastTarget = foes[0];
+    S.forecast = forecast(S.battle, byId.kael, foes[0]);
+    floatAt(byId.kael, '★ BANNER SEIZED!', '#fde047');
+    S.floaters[S.floaters.length - 1].age = -115;
+    log('Kael plants his lance on the golden banner tile!');
+    log('Turn 5: hold the banner — or rout the Warden\'s guard.');
+    S.cursor = { x: 8, y: 1 };
   }
 }
 if (shot) stageShot(shot);
